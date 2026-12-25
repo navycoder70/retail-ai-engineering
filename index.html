@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Perakende · AI Deneyleri</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="lab.css" />
+    <script defer src="lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/tr/">MÖ / Portföy</a
+      ><a href="https://github.com/navycoder70/retail-ai-engineering"
+        >Kaynak kod ↗</a
+      >
+    </header>
+    <main>
+      <small>UYGULAMALI YAPAY ZEKÂ &nbsp; / &nbsp; 06 DENEY</small>
+      <h1>Perakende laboratuvarı</h1>
+      <p>
+        Sentetik verilerle kararları sınayın. Kartlardaki ölçümler yerel
+        deneylere aittir.
+      </p>
+      <nav></nav>
+      <section id="denge">
+        <h2>01 &nbsp; Denge · Dağıtım planı</h2>
+        <p>
+          500 mağaza, tek ürün ve 104 haftalık eğitim. LightGBM tahminiyle
+          hazırlanan kayıtlı OR-Tools planını, aynı miktarı sırayla eşit dağıtan
+          yöntemle karşılaştırın.
+        </p>
+        <div id="baseline"></div>
+        <h3>Alternatif senaryo</h3>
+        <p>
+          Tarayıcı simülasyonu önce asgari stoku tamamlar. Kalanı tahmini açığı
+          en yüksek mağazalardan başlayarak dağıtır. Gerçek talep yalnızca
+          ölçümde kullanılır.
+        </p>
+        <label
+          >Depo adedi<input
+            type="number"
+            min="0"
+            max="300000"
+            id="budget"
+            value="100000" /></label
+        ><label
+          >Sezon çarpanı<input
+            id="factor"
+            type="number"
+            step=".05"
+            min=".5"
+            max="1.5"
+            value="1" /></label
+        ><label
+          >Görünüm<select id="shop">
+            <option>Tümü</option>
+            <option>Outlet</option>
+            <option>Normal</option>
+          </select></label
+        >
+        <div id="plan"></div>
+        <button id="approve">Planı onayla ve CSV indir</button>
+        <p>Onay yalnızca dosya üretir. Sevkiyat oluşturulmaz.</p>
+      </section>
+      <section id="gozcu" hidden>
+        <h2>02 &nbsp; Gözcü · Deney izleri</h2>
+        <p>
+          Atlas arama yöntemlerini aynı 100 soruda karşılaştırın. Başarı,
+          beklenen kaynağın ilk üçte bulunmasıdır. Gerçek model faturası yoktur.
+        </p>
+        <div id="metrics"></div>
+        <label>Yöntem<select id="method"></select></label
+        ><label><input type="checkbox" id="miss" /> Sadece hatalar</label>
+        <div id="traces"></div>
+        <h3>Token maliyet hesabı</h3>
+        <p>Senaryo fiyatları milyon token başına USD cinsindendir.</p>
+        <div id="price"></div>
+        <output id="cost"></output>
+      </section>
+      <section id="damga" hidden>
+        <h2>03 &nbsp; Damga · Türkçe sorgu sınıflandırma</h2>
+        <p>
+          PyTorch ile küçük bir dikkat katmanı ve üç etiket. Temel eğitim
+          yalnızca satış ve kapasiteyi içerir. İade sınıfını eklemek için sınıf
+          başına bir örneği ve düşük dereceli güncellemeyi karşılaştırın.
+        </p>
+        <div id="training"></div>
+        <label>Test sorusu<select id="question"></select></label>
+        <pre id="prediction"></pre>
+        <p>
+          Testte yeni cümle kalıbı kullanılır. Sözlük, şehirler ve dönemler
+          eğitimle ortaktır. Planın yalnızca ölçü alanı modelden gelir. Bu bir
+          LLM testi değildir.
+        </p>
+      </section>
+      <section id="goru" hidden>
+        <h2>04 &nbsp; Görü · Raf doluluğu</h2>
+        <p>
+          Her hücrenin tek ürüne karşılık geldiği önden çekilmiş, kırpılmış bir
+          raf fotoğrafı seçin. Görsel tarayıcıda işlenir. Kenar yoğunluğu
+          yalnızca dolu olabilecek bölgelere işaret eder. Düz ambalajlar ve
+          gölgeler yanıltabilir.
+        </p>
+        <label
+          >Fotoğraf<input
+            id="file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp" /></label
+        ><label
+          >Sıra<input
+            id="rows"
+            type="number"
+            min="1"
+            max="12"
+            value="3" /></label
+        ><label
+          >Sütun<input
+            id="cols"
+            type="number"
+            min="1"
+            max="20"
+            value="6" /></label
+        ><label
+          >Eşik<input
+            id="threshold"
+            type="range"
+            min="1"
+            max="20"
+            value="3" /></label
+        ><canvas width="720" height="360"></canvas
+        ><output id="occupancy"></output>
+      </section>
+      <section id="akis" hidden>
+        <h2>05 &nbsp; Akış · Anomali izleme</h2>
+        <p>
+          Isolation Forest modelinin 300 olay üzerindeki kayıtlarını yeniden
+          oynatın. Negatif skorlar alarm üretir. Örneklerde satış düşüşü,
+          gecikme ve iadeler birlikte değişir.
+        </p>
+        <button id="play">Oynat / Duraklat</button
+        ><input
+          type="range"
+          id="cursor"
+          min="1"
+          max="300"
+          value="20"
+          aria-label="Olay"
+        />
+        <div id="alerts"></div>
+      </section>
+      <section id="terazi" hidden>
+        <h2>06 &nbsp; Terazi · İstek yönlendirme</h2>
+        <p>
+          Kurallar SQL, belge arama, sınıflandırma veya analiz yolunu seçer.
+          Aynı soruyu tekrarlayarak tam metin önbelleğini deneyin. Model çağrısı
+          yapılmaz.
+        </p>
+        <form>
+          <input
+            id="prompt"
+            maxlength="180"
+            required
+            value="Mağaza bazında satış toplamı"
+            aria-label="Soru"
+          /><button>Yönlendir</button>
+        </form>
+        <div id="routes"></div>
+      </section>
+      <p id="error" role="alert"></p>
+    </main>
+  </body>
+</html>
