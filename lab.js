@@ -365,3 +365,31 @@ $("form").onsubmit = (e) => {
     pct(hits / count);
   $("#routes").prepend(p);
 };
+
+Promise.all([load("lora"), load("lora_v2")])
+  .then((reports) => {
+    $("#lora").innerHTML = table(
+      "Deney|Başlangıç|LoRA|Tur",
+      reports.map((r, i) => [
+        i + 1,
+        r.base.correct + "/" + r.base.total,
+        r.adapted.correct + "/" + r.adapted.total,
+        r.selected_epoch || r.epochs.length,
+      ]),
+    );
+    $("#loss").innerHTML = table(
+      "Deney|Tur|Eğitim|Doğrulama|Doğru",
+      reports.flatMap((r, i) =>
+        r.epochs.map((e, j) => [
+          i + 1,
+          j + 1,
+          e.train.toFixed(5),
+          e.validation.toFixed(5),
+          e.correct + "/36",
+        ]),
+      ),
+    );
+  })
+  .catch(() => {
+    $("#lora").textContent = "Deney kaydı okunamadı.";
+  });

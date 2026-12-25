@@ -25,6 +25,12 @@
       <nav></nav>
       <section id="denge">
         <h2>01 &nbsp; Denge · Dağıtım planı</h2>
+        <strong>Ölçüm · Tek ürünlü arşiv</strong>
+        <p>
+          <a href="https://denge-mehmet-ozlu.candyladybird1024.chatgpt.site"
+            >Canlı Denge servisini aç · 8 SKU ve 52 hafta</a
+          >
+        </p>
         <p>
           500 mağaza, tek ürün ve 104 haftalık eğitim. LightGBM tahminiyle
           hazırlanan kayıtlı OR-Tools planını, aynı miktarı sırayla eşit dağıtan
@@ -65,6 +71,7 @@
       </section>
       <section id="gozcu" hidden>
         <h2>02 &nbsp; Gözcü · Deney izleri</h2>
+        <strong>Etkileşimli demo</strong>
         <p>
           Atlas arama yöntemlerini aynı 100 soruda karşılaştırın. Başarı,
           beklenen kaynağın ilk üçte bulunmasıdır. Gerçek model faturası yoktur.
@@ -80,11 +87,31 @@
       </section>
       <section id="damga" hidden>
         <h2>03 &nbsp; Damga · Türkçe sorgu sınıflandırma</h2>
+        <strong>Araştırma</strong>
         <p>
           PyTorch ile küçük bir dikkat katmanı ve üç etiket. Temel eğitim
           yalnızca satış ve kapasiteyi içerir. İade sınıfını eklemek için sınıf
           başına bir örneği ve düşük dereceli güncellemeyi karşılaştırın.
         </p>
+        <h3>SmolLM2-135M · LoRA</h3>
+        <p>
+          Önceden eğitilmiş dil modelinin son dört katmanında 64.512 parametre
+          güncellendi. İki deneyde de görev üç ölçüden birini seçmek. Test
+          kümeleri ve istem biçimleri farklı olduğu için her satırı kendi
+          başlangıç modeliyle karşılaştırın.
+        </p>
+        <div id="lora"></div>
+        <p>
+          İlk deneyde tüm sözlük üzerinden kayıp hesaplandı. İkincisinde
+          yalnızca A, B ve C etiketleri kullanıldı, istem kısaltıldı. İki yeni
+          test kalıbında sonuçlar aşağıda. Etiket seçimi, serbest SQL üretimini
+          ölçmez.
+        </p>
+        <details>
+          <summary>Eğitim ve doğrulama kayıpları</summary>
+          <div id="loss"></div>
+        </details>
+        <h3>Küçük dikkat modeli · İlk deney</h3>
         <div id="training"></div>
         <label>Test sorusu<select id="question"></select></label>
         <pre id="prediction"></pre>
@@ -96,6 +123,7 @@
       </section>
       <section id="goru" hidden>
         <h2>04 &nbsp; Görü · Raf doluluğu</h2>
+        <strong>Prototip</strong>
         <p>
           Her hücrenin tek ürüne karşılık geldiği önden çekilmiş, kırpılmış bir
           raf fotoğrafı seçin. Görsel tarayıcıda işlenir. Kenar yoğunluğu
@@ -133,6 +161,7 @@
       </section>
       <section id="akis" hidden>
         <h2>05 &nbsp; Akış · Anomali izleme</h2>
+        <strong>Ölçüm · Kayıtlı akış</strong>
         <p>
           Isolation Forest modelinin 300 olay üzerindeki kayıtlarını yeniden
           oynatın. Negatif skorlar alarm üretir. Örneklerde satış düşüşü,
@@ -151,6 +180,7 @@
       </section>
       <section id="terazi" hidden>
         <h2>06 &nbsp; Terazi · İstek yönlendirme</h2>
+        <strong>Prototip</strong>
         <p>
           Kurallar SQL, belge arama, sınıflandırma veya analiz yolunu seçer.
           Aynı soruyu tekrarlayarak tam metin önbelleğini deneyin. Model çağrısı

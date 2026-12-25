@@ -15,6 +15,8 @@ const { chromium } = require("playwright-core"),
               "lab.css",
               "retail.json",
               "damga.json",
+              "lora.json",
+              "lora_v2.json",
               "playground.json",
             ].includes(name)
           )

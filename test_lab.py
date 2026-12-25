@@ -63,3 +63,19 @@ def test_learning():
         assert model["correct"] == sum(
             a == b[1] for a, b in zip(model["pred"], report["test"])
         )
+
+
+def test_lora_predictions():
+    for path in ["lora.json", "lora_v2.json"]:
+        r = json.load(open(path, encoding="utf8"))
+        test = r.get("test") or json.load(open("damga.json", encoding="utf8"))["test"]
+        for key in ["base", "adapted"]:
+            values = r[key]
+            assert len(values["pred"]) == len(test) == values["total"]
+            assert values["correct"] == sum(
+                x == y[1] for x, y in zip(values["pred"], test)
+            )
+        if "selected_epoch" in r:
+            assert r["selected_epoch"] == 1 + min(
+                range(len(r["epochs"])), key=lambda i: r["epochs"][i]["validation"]
+            )
