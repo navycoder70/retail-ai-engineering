@@ -79,3 +79,26 @@ def test_lora_predictions():
             assert r["selected_epoch"] == 1 + min(
                 range(len(r["epochs"])), key=lambda i: r["epochs"][i]["validation"]
             )
+
+@pytest.fixture(autouse=True)
+def isolate_events(tmp_path, monkeypatch):
+    monkeypatch.setenv("GOZCU_DB", str(tmp_path / "test.sqlite3"))
+
+
+def test_monitor():
+    assert client.get("/api/events").json() == []
+    assert client.get("/gozcu/").status_code == 200
+    for n in range(1, 21):
+        result = client.post("/events", json=dict(
+            project="Atlas", model="a", prompt_version="v1", duration_ms=n,
+            passed=n != 10, feedback="do not store", actor="group-a"))
+        assert result.status_code == 200
+    data = client.get("/api/events?limit=2").json()
+    assert [r["duration_ms"] for r in data] == [19, 20]
+    assert data[-1]["trace"] == result.json()["trace"]
+    assert "feedback" not in data[-1] and "cost_usd" not in data[-1]
+    assert client.get("/api/events?limit=0").status_code == 422
+    snapshot = client.get("/metrics").text
+    assert "gozcu_window_p95_ms 19" in snapshot
+    assert "gozcu_window_failed_checks 1" in snapshot
+    assert "gozcu_window_priced_requests 0" in snapshot

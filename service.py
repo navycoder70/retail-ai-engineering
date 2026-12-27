@@ -1,3 +1,11 @@
+import os
+import sqlite3
+import time
+from contextlib import closing
+from fastapi.responses import PlainTextResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from opentelemetry.sdk.trace import TracerProvider
@@ -18,15 +26,17 @@ class Request(BaseModel):
 
 
 class Event(BaseModel):
-    project: str = Field(max_length=48)
-    model: str = Field(max_length=96)
-    prompt_version: str = Field(max_length=32)
-    duration_ms: float = Field(ge=0, allow_inf_nan=False)
+    actor: str | None = Field(None, min_length=1, max_length=48)
+    issue: str | None = Field(None, max_length=64)
+    project: str = Field(min_length=1, max_length=48)
+    model: str = Field(min_length=1, max_length=96)
+    prompt_version: str = Field(min_length=1, max_length=32)
+    duration_ms: float = Field(ge=0, le=1000000000, allow_inf_nan=False)
     passed: bool
-    input_tokens: int | None = Field(None, ge=0)
-    output_tokens: int | None = Field(None, ge=0)
-    input_rate: float | None = Field(None, ge=0, allow_inf_nan=False)
-    output_rate: float | None = Field(None, ge=0, allow_inf_nan=False)
+    input_tokens: int | None = Field(None, ge=0, le=1000000000)
+    output_tokens: int | None = Field(None, ge=0, le=1000000000)
+    input_rate: float | None = Field(None, ge=0, le=1000000000, allow_inf_nan=False)
+    output_rate: float | None = Field(None, ge=0, le=1000000000, allow_inf_nan=False)
     feedback: str = Field("", max_length=240)
 
 
@@ -82,11 +92,62 @@ def record(event: Event):
             event.input_tokens * event.input_rate
             + event.output_tokens * event.output_rate
         ) / 1e6
-    with tracer.start_as_current_span("evaluate", attributes=fields) as span:
-        return {"trace": format(span.get_span_context().trace_id, "032x"), **fields}
+    with tracer.start_as_current_span("evaluate", attributes={k: v for k, v in fields.items() if k != "feedback"}) as span:
+        trace = format(span.get_span_context().trace_id, "032x")
+        persist(trace, fields)
+        return {"trace": trace, **fields}
 
 
 @app.get("/traces")
 def traces():
     with storage.mutex:
         return list(storage.rows)
+
+
+def connection():
+    filename = os.getenv("GOZCU_DB", "gozcu.sqlite3")
+    db = sqlite3.connect(filename, timeout=8)
+    db.execute("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, trace TEXT UNIQUE, payload TEXT NOT NULL)")
+    return db
+
+
+def persist(trace, fields):
+    # Raw prompts, responses and free text are not part of the durable record.
+    data = {k: v for k, v in fields.items() if k != "feedback"}
+    data.update(trace=trace, at=time.time_ns() // 1_000_000)
+    with closing(connection()) as db, db:
+        db.execute("INSERT INTO events(trace,payload) VALUES (?,?)", (trace, json.dumps(data, allow_nan=False)))
+        db.execute("DELETE FROM events WHERE seq <= (SELECT MAX(seq)-10000 FROM events)")
+
+
+@app.get("/api/events")
+def events(limit: int = 1000):
+    if not 1 <= limit <= 10000:
+        raise HTTPException(422, "limit must be 1..10000")
+    with closing(connection()) as db:
+        rows = db.execute("SELECT payload FROM events ORDER BY seq DESC LIMIT ?", (limit,))
+        return [json.loads(row[0]) for row in rows][::-1]
+
+
+@app.get("/metrics", response_class=PlainTextResponse)
+def metrics():
+    rows = events(1000)
+    durations = sorted(row["duration_ms"] for row in rows)
+    values = {
+        "requests": len(rows),
+        "failed_checks": sum(not row["passed"] for row in rows),
+        "priced_requests": sum("cost_usd" in row for row in rows),
+        "cost_usd": sum(row.get("cost_usd", 0) for row in rows),
+    }
+    if rows:
+        for p in (50, 95, 99):
+            values[f"p{p}_ms"] = durations[(len(rows) * p - 1) // 100]
+    return "".join(f"# TYPE gozcu_window_{key} gauge\ngozcu_window_{key} {value}\n" for key, value in values.items())
+
+
+app.mount("/gozcu", StaticFiles(directory=Path(__file__).with_name("gozcu"), html=True), name="gozcu")
+
+
+@app.get("/playground.json")
+def benchmark():
+    return FileResponse(Path(__file__).with_name("playground.json"))

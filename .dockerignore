@@ -2,3 +2,4 @@
 .git
 *.pt
 __pycache__
+*.sqlite3*

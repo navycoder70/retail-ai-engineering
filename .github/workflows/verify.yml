@@ -15,3 +15,7 @@ jobs:
       - run: docker compose build
       - run: npm install --no-save playwright-core
       - run: BROWSER=chrome node verify.cjs
+      - run: |
+          python -m uvicorn service:app --port 8937 &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8937/gozcu/ > /dev/null
+          BROWSER=chrome MOCK_DENGE=1 node verify-gozcu.cjs
